@@ -21,7 +21,7 @@ ZASADY:
 FORMAT ODPOWIEDZI:
 Ubiór: (2-5 konkretnych elementów, od góry do dołu)
 Warstwy i zmiany w ciągu dnia: (1-2 zdania)
-Akcesoria: (parasol, czapka, rękawiczki, okulary, krem itp., tylko jeśli potrzebne)
+Akcesoria: (parasol, czapka, rękawiczki, okulary, krem itp., tylko jeśli potrzebne, nie wymieniaj tego samego co w ubiorze, jeśli nie potrzeba, napisz "brak")
 Dlaczego: (1-3 zdania z odwołaniem do liczb z danych)
 """
 
