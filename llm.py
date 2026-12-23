@@ -30,19 +30,44 @@ class LLMError(Exception):
     """Błąd komunikacji z modelem."""
 
 
-def age_group(age: int) -> str:
+def age_profile(age: int) -> tuple[str, str]:
     if age < 3:
-        return "małe dziecko (poniżej 3 lat)"
-    if age < 10:
-        return "dziecko"
+        return (
+            "małe dziecko (poniżej 3 lat)",
+            "Zwracaj się do rodzica. Przy chłodzie dodaj jedną warstwę więcej niż dla dorosłego "
+            "(zwłaszcza w wózku), stawiaj na łatwe do zdejmowania warstwy oraz ochronę przed wiatrem i słońcem.",
+        )
+    if age < 7:
+        return (
+            "przedszkolak (3-6 lat)",
+            "Zwracaj się do rodzica. Proponuj wygodne ubrania do ruchu, odporne na wiatr "
+            "i przemoczenie przy zabawie (np. nieprzemakalne buty lub kurtka przy opadach).",
+        )
+    if age < 13:
+        return (
+            "dziecko szkolne (7-12 lat)",
+            "Zwracaj się do rodzica lub dziecka. Postaw na praktyczne warstwy łatwe do zdjęcia "
+            "w pomieszczeniu i przypomnij o nakryciu głowy lub ochronie UV, gdy pogoda tego wymaga.",
+        )
     if age < 18:
-        return "nastolatek"
+        return (
+            "nastolatek (13-17 lat)",
+            "Pisz naturalnie, zwięźle i bez pouczania, jednocześnie nie rezygnuj z ciepłego ubrania, gdy uważasz to za potrzebne. Proponuj praktyczne, codzienne warstwy.",
+        )
     if age < 65:
-        return "dorosły"
-    return "senior (65 lat lub więcej)"
+        return (
+            "dorosły (18-64 lat)",
+            "Pisz konkretnie i rzeczowo, skup się na komforcie podczas wybranej aktywności.",
+        )
+    return (
+        "senior (65 lat lub więcej)",
+        "Pisz uprzejmie i jasno. Zachowaj większą ostrożność przy chłodzie, wietrze i upale; "
+        "przy deszczu lub mrozie zwróć uwagę na stabilne, antypoślizgowe obuwie.",
+    )
 
 
 def build_prompt(profile: dict, report: dict) -> str:
+    group, age_note = age_profile(profile["age"])
     hours = [
         {
             "godzina": r["time"][11:16],
@@ -59,18 +84,21 @@ def build_prompt(profile: dict, report: dict) -> str:
     data = {
         "miejsce": f'{report["place"]["name"]}, {report["place"]["country"]}',
         "podsumowanie": report["summary"],
+        "ostrzezenia": report.get("alerts", []),
         "godziny": hours,
     }
     return (
         "PROFIL UŻYTKOWNIKA:\n"
-        f'- wiek: {profile["age"]} lat ({age_group(profile["age"])})\n'
+        f'- wiek: {profile["age"]} lat ({group})\n'
+        f'- wskazówki dla wieku: {age_note}\n'
         f'- aktywność: "{profile["activity"]}"\n'
         f'- wrażliwość na zimno: {profile["sensitivity"]}\n'
         f'- czas na zewnątrz: od {profile["start_hour"]}:00, przez {profile["hours"]} godz.\n\n'
         "DANE POGODOWE:\n"
         f"{json.dumps(data, ensure_ascii=False, indent=1)}\n\n"
-        "Zaproponuj ubiór zgodnie z zasadami."
+        "Zaproponuj ubiór zgodnie z zasadami i wskazówkami dla wieku."
     )
+
 
 
 def ask_gemini(prompt: str, retries: int = 2) -> str:
